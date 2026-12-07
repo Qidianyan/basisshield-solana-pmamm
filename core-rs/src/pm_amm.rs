@@ -203,10 +203,24 @@ pub fn accrue_state(m: &PmAmmMarket, now_ts: i64) -> Result<AccruedState, &'stat
     })
 }
 
-/// Solves f(u) = target by 120-step deterministic bisection on [-40, 40].
+/// Solves f(u) = target by adaptive-bracket deterministic bisection (never saturates near expiry).
 fn solve_u<F: Fn(f64) -> f64>(f: F, target: f64, increasing: bool) -> f64 {
     let mut lo = -40.0_f64;
     let mut hi = 40.0_f64;
+    for _ in 0..16 {
+        let v_lo = f(lo);
+        let v_hi = f(hi);
+        let ok = if increasing {
+            v_lo <= target && target <= v_hi
+        } else {
+            v_hi <= target && target <= v_lo
+        };
+        if ok {
+            break;
+        }
+        lo *= 2.0;
+        hi *= 2.0;
+    }
     for _ in 0..120 {
         let mid = 0.5 * (lo + hi);
         let v = f(mid);

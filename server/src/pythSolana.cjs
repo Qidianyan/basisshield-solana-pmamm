@@ -10,8 +10,6 @@
 
 const SOLANA_DEVNET_RPC =
   process.env.SOLANA_DEVNET_RPC || "https://api.devnet.solana.com";
-const SOLANA_MAINNET_RPC =
-  process.env.SOLANA_MAINNET_RPC || "https://api.mainnet-beta.solana.com";
 
 const PYTH_SPONSORED_ACCOUNTS = {
   SOL: {
@@ -122,7 +120,7 @@ async function fetchJsonWithTimeout(url, options = {}, timeoutMs = 8000) {
 }
 
 async function fetchPythOnChain(cluster = "devnet") {
-  const rpcUrl = cluster === "mainnet" ? SOLANA_MAINNET_RPC : SOLANA_DEVNET_RPC;
+  const rpcUrl = SOLANA_DEVNET_RPC;
   const keys = Object.keys(PYTH_SPONSORED_ACCOUNTS);
   const pubkeys = keys.map((k) => PYTH_SPONSORED_ACCOUNTS[k].account);
 
@@ -132,18 +130,31 @@ async function fetchPythOnChain(cluster = "devnet") {
     method: "getMultipleAccounts",
     params: [pubkeys, { encoding: "base64" }],
   };
-  const json = await fetchJsonWithTimeout(
-    rpcUrl,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    },
-    10000
-  );
+  let json = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      json = await fetchJsonWithTimeout(
+        rpcUrl,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+        15000
+      );
+      if (json && json.result && Array.isArray(json.result.value)) break;
+      lastErr = new Error("Invalid Solana RPC getMultipleAccounts response");
+    } catch (err) {
+      lastErr = err;
+    }
+    if (attempt < 3) {
+      await new Promise((r) => setTimeout(r, 800 * attempt));
+    }
+  }
 
-  if (!json.result || !Array.isArray(json.result.value)) {
-    throw new Error("Invalid Solana RPC getMultipleAccounts response");
+  if (!json || !json.result || !Array.isArray(json.result.value)) {
+    throw lastErr || new Error("Invalid Solana RPC getMultipleAccounts response");
   }
   const rpcSlot = json.result.context ? json.result.context.slot : 0;
   const nowSec = Math.floor(Date.now() / 1000);
@@ -323,6 +334,7 @@ async function getLiveMarketFeeds(forceRefresh = false) {
   const kraken = krakenRes.status === "fulfilled" ? krakenRes.value : {};
 
   if (!pyth || !pyth.feeds || Object.keys(pyth.feeds).length === 0) {
+    if (cachedSnapshot) return cachedSnapshot;
     throw new Error(
       `Failed to fetch live Solana Devnet Pyth feeds: ${
         pythRes.status === "rejected" ? pythRes.reason.message : "empty"

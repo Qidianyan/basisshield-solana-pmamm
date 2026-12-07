@@ -90,13 +90,13 @@ export function LpHedgeDesk({ feeds }: Props) {
           </div>
         </div>
         <div className="kpi-cell">
-          <div className="kpi-label">2% Fee Breakeven Volume</div>
+          <div className="kpi-label">LP Fee Breakeven Volume</div>
           <div className="kpi-value carry">
             {plan ? `$${plan.breakevenDailyVolumeUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}/d` : "—"}
           </div>
           <div className="kpi-sub">
             {plan
-              ? `Perp funding carry: ${plan.dailyFundingPnlUsd >= 0 ? "+" : "-"}$${Math.abs(plan.dailyFundingPnlUsd).toFixed(2)}/d`
+              ? `1% LP fee share (50% of 2% swap fee) · Carry: ${plan.dailyFundingPnlUsd >= 0 ? "+" : "-"}$${Math.abs(plan.dailyFundingPnlUsd).toFixed(2)}/d`
               : "—"}
           </div>
         </div>

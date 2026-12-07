@@ -229,9 +229,17 @@ pub struct ShieldPlan {
     pub price_impact_bps: f64,
     /// Unhedged equity right at liquidation boundary.
     pub unhedged_equity_at_liq: f64,
-    /// Shielded equity right at liquidation boundary (including $1/share payout - cost).
+    /// Honest shielded equity at liquidation stress point (ONLY includes binary payout if strike triggers!).
     pub shielded_equity_at_liq: f64,
-    /// Guaranteed net drawdown percentage at trigger breach vs initial collateral.
+    /// Shielded equity once spot crosses beyond the binary strike (deep tail rescue floor).
+    pub shielded_equity_past_strike: f64,
+    /// True iff strike sits on the protective side of liquidation (Long: K >= liq; Short: K <= liq).
+    pub strike_covers_liq: bool,
+    /// True iff the binary shield actually pays out at the 2%-past-liquidation stress spot.
+    pub triggers_at_stress: bool,
+    /// Basis gap (%) between liquidation price and binary strike when unprotected (0 if covered).
+    pub strike_gap_pct: f64,
+    /// Guaranteed net drawdown percentage at liquidation stress point vs initial collateral.
     pub bounded_drawdown_pct: f64,
     /// Fraction of requested target protection achievable given current pool liquidity (1.0 = full).
     pub coverage_ratio: f64,
@@ -362,10 +370,34 @@ pub fn solve_event_convexity_shield(
         0.0
     };
 
-    let shielded_equity_at_liq = unhedged_at_liq + best_net;
+    let strike_covers_liq = if triggers_below {
+        shield_strike >= risk.liquidation_price
+    } else {
+        shield_strike <= risk.liquidation_price
+    };
+    let triggers_at_stress = if triggers_below {
+        stress_spot < shield_strike
+    } else {
+        stress_spot > shield_strike
+    };
+    let strike_gap_pct = if strike_covers_liq {
+        0.0
+    } else {
+        ((risk.liquidation_price - shield_strike).abs() / pos.mark_price) * 100.0
+    };
+
+    let shielded_equity_past_strike = (unhedged_at_liq + best_net).max(0.0);
+    // Strict quant honesty: NEVER add binary option payout at stress_spot unless stress_spot crosses shield_strike!
+    let shielded_equity_at_liq = if triggers_at_stress {
+        shielded_equity_past_strike
+    } else {
+        (unhedged_at_liq - best_spend).max(0.0)
+    };
     let bounded_drawdown_pct =
         ((pos.collateral_usd - shielded_equity_at_liq) / pos.collateral_usd * 100.0).clamp(0.0, 100.0);
-    let coverage_ratio = if required_net_payout <= 1e-9 {
+    let coverage_ratio = if !triggers_at_stress {
+        0.0
+    } else if required_net_payout <= 1e-9 {
         1.0
     } else {
         (best_net / required_net_payout).clamp(0.0, 1.0)
@@ -405,6 +437,10 @@ pub fn solve_event_convexity_shield(
         price_impact_bps: impact_bps,
         unhedged_equity_at_liq: unhedged_at_liq,
         shielded_equity_at_liq,
+        shielded_equity_past_strike,
+        strike_covers_liq,
+        triggers_at_stress,
+        strike_gap_pct,
         bounded_drawdown_pct,
         coverage_ratio,
         fair_breach_prob: bs.fair_prob,

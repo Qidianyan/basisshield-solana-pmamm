@@ -31,6 +31,10 @@ export default function App() {
     mUsdc: 0,
   });
   const [faucetBusy, setFaucetBusy] = useState(false);
+  const [faucetNotice, setFaucetNotice] = useState<{
+    kind: "ok" | "warn";
+    text: string;
+  } | null>(null);
 
   const [sessionTxs, setSessionTxs] = useState<
     Array<{
@@ -78,9 +82,23 @@ export default function App() {
   const handleFundBurner = useCallback(async () => {
     if (!burnerKp) return;
     setFaucetBusy(true);
+    setFaucetNotice(null);
     try {
-      const { balances } = await fundBurnerWallet(burnerKp);
+      const { balances, signature } = await fundBurnerWallet(burnerKp);
       setBurnerBal(balances);
+      setFaucetNotice({
+        kind: "ok",
+        text: signature
+          ? `Funded Devnet Burner Wallet (TX ${signature.slice(0, 12)}…)`
+          : "Devnet Burner Wallet balances refreshed.",
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setFaucetNotice({
+        kind: "warn",
+        text: `PREDICT Devnet Faucet Notice: ${msg}. Verified on-chain Devnet receipts remain live below.`,
+      });
+      throw err;
     } finally {
       setFaucetBusy(false);
     }
@@ -169,7 +187,9 @@ export default function App() {
               type="button"
               className="btn-secondary"
               disabled={faucetBusy || !burnerKp}
-              onClick={handleFundBurner}
+              onClick={() => {
+                handleFundBurner().catch(() => {});
+              }}
             >
               {faucetBusy ? "Dripping…" : "Faucet +1,000 mUSDC"}
             </button>
@@ -212,6 +232,12 @@ export default function App() {
         {feedError && (
           <div className="tx-banner error">
             <strong>Live Feed Notice:</strong> {feedError}
+          </div>
+        )}
+        {faucetNotice && (
+          <div className={`tx-banner ${faucetNotice.kind === "warn" ? "error" : ""}`}>
+            <strong>{faucetNotice.kind === "ok" ? "Devnet Faucet:" : "Devnet Faucet Status:"}</strong>{" "}
+            {faucetNotice.text}
           </div>
         )}
 

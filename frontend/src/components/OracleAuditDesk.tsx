@@ -39,6 +39,8 @@ export function OracleAuditDesk({ feeds }: Props) {
       payload.simulateStaleSecs = 180;
     } else if (scenario === "flash_divergence") {
       payload.overrideRefMark = livePx * 1.042; // +420 bps cross-venue anomaly
+    } else if (scenario === "conf_straddle") {
+      payload.simulateConfStraddle = true;
     }
 
     runOracleAudit(payload)
@@ -66,7 +68,7 @@ export function OracleAuditDesk({ feeds }: Props) {
       <div className="kpi-strip">
         <div className="kpi-cell">
           <div className="kpi-label">Rust Settlement Verdict</div>
-          <div className={`kpi-value ${isHold ? "risk" : isResolve ? "shield" : "carry"}`} style={{ fontSize: 20 }}>
+          <div className={`kpi-value ${isHold ? "risk" : isResolve ? "shield" : "carry"}`} style={{ fontSize: 16, lineHeight: 1.25, wordBreak: "break-word" }}>
             {loading ? "VERIFYING..." : verdict}
           </div>
           <div className="kpi-sub">

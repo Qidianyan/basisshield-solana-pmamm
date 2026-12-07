@@ -105,6 +105,38 @@ test("HTTP API server responds cleanly across /api/health, /api/feeds, /api/shie
       })
     ).json();
     assert.ok(oa.rustVerification && oa.rustVerification.priceUsd > 0);
+
+    // Regression: strike-in-confidence-band must deterministically trip circuit breaker
+    const cb = await (
+      await fetch(`${baseUrl}/api/oracle/audit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ asset: "SOL", simulateExpired: true, simulateConfStraddle: true }),
+      })
+    ).json();
+    assert.equal(cb.rustVerification.verdict, "HOLD_STRIKE_IN_CONF_BAND");
+
+    // Regression: elapsedSecs = 0 must preserve t=0 (remainingLRatio = 1.0), not coerce to 86400
+    const lpZero = await (
+      await fetch(`${baseUrl}/api/lp/plan`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ poolUsdc: 1000, poolProbYes: 0.65, lpShare: 0.25, spot: 62.26, strike: 58.0, elapsedSecs: 0, durationSecs: 7 * 86400 }),
+      })
+    ).json();
+    assert.ok(Math.abs(lpZero.remainingLRatio - 1.0) < 1e-4, `Expected remainingLRatio=1.0 at t=0, got ${lpZero.remainingLRatio}`);
+
+    // Regression: 10x SOL Long on $57 strike must honestly detect liquidation-vs-strike basis gap
+    const gapped = await (
+      await fetch(`${baseUrl}/api/shield/plan`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ side: "long", sizeBase: 40.25, entryPrice: 62.10, markPrice: 62.10, collateralUsd: 250, shieldStrike: 57.0, poolUsdc: 75, poolProbYes: 0.63 }),
+      })
+    ).json();
+    assert.equal(gapped.strikeCoversLiq, false);
+    assert.equal(gapped.triggersAtStress, false);
+    assert.ok(gapped.shieldedEquityAtLiq <= gapped.unhedgedEquityAtLiq + 1e-6);
   } finally {
     server.close();
   }

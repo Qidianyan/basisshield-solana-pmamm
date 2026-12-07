@@ -106,7 +106,7 @@ fn main() {
                 .collect();
 
             println!(
-                "{{\"engine\":\"basisshield-core-rs\",\"notionalUsd\":{:.4},\"leverage\":{:.4},\"liquidationPrice\":{:.4},\"distanceToLiqPct\":{:.4},\"projectedFundingUsd\":{:.4},\"shieldStrike\":{:.4},\"swapDirection\":\"{}\",\"shieldUsdcSpend\":{:.4},\"shieldSharesOut\":{:.4},\"avgSharePrice\":{:.6},\"convexityMultiple\":{:.4},\"priceImpactBps\":{:.2},\"unhedgedEquityAtLiq\":{:.4},\"shieldedEquityAtLiq\":{:.4},\"boundedDrawdownPct\":{:.4},\"coverageRatio\":{:.4},\"fairBreachProb\":{:.6},\"pmAmmImpliedProb\":{:.6},\"mispricingEdgeBps\":{:.2},\"payoffCurve\":[{}]}}",
+                "{{\"engine\":\"basisshield-core-rs\",\"notionalUsd\":{:.4},\"leverage\":{:.4},\"liquidationPrice\":{:.4},\"distanceToLiqPct\":{:.4},\"projectedFundingUsd\":{:.4},\"shieldStrike\":{:.4},\"swapDirection\":\"{}\",\"shieldUsdcSpend\":{:.4},\"shieldSharesOut\":{:.4},\"avgSharePrice\":{:.6},\"convexityMultiple\":{:.4},\"priceImpactBps\":{:.2},\"unhedgedEquityAtLiq\":{:.4},\"shieldedEquityAtLiq\":{:.4},\"shieldedEquityPastStrike\":{:.4},\"strikeCoversLiq\":{},\"triggersAtStress\":{},\"strikeGapPct\":{:.4},\"boundedDrawdownPct\":{:.4},\"coverageRatio\":{:.4},\"fairBreachProb\":{:.6},\"pmAmmImpliedProb\":{:.6},\"mispricingEdgeBps\":{:.2},\"payoffCurve\":[{}]}}",
                 plan.perp_risk.notional_usd,
                 plan.perp_risk.leverage,
                 plan.perp_risk.liquidation_price,
@@ -121,6 +121,10 @@ fn main() {
                 plan.price_impact_bps,
                 plan.unhedged_equity_at_liq,
                 plan.shielded_equity_at_liq,
+                plan.shielded_equity_past_strike,
+                plan.strike_covers_liq,
+                plan.triggers_at_stress,
+                plan.strike_gap_pct,
                 plan.bounded_drawdown_pct,
                 plan.coverage_ratio,
                 plan.fair_breach_prob,

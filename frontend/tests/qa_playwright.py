@@ -75,11 +75,11 @@ def main():
             )
             page.on("pageerror", lambda err: page_errors.append(str(err)))
 
-            page.goto(BASE_URL, wait_until="networkidle", timeout=30000)
+            page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30000)
             # Wait for live Pyth SOL price + Rust shield solver to finish
-            page.wait_for_selector("text=Pyth SOL/USD", timeout=20000)
-            page.wait_for_selector("text=FLOOR +$", timeout=15000)
-            page.wait_for_selector("text=Confirmed On-Chain Swaps", timeout=15000)
+            page.wait_for_selector("text=Pyth SOL/USD", timeout=25000)
+            page.wait_for_selector("text=FLOOR +$", timeout=20000)
+            page.wait_for_selector("text=Confirmed On-Chain Swaps", timeout=20000)
             page.wait_for_timeout(500)
 
             body_text = page.inner_text("body")
@@ -129,6 +129,12 @@ def main():
                 "button", name="4. Attack: +420 bps Flash Basis"
             ).click()
             page.wait_for_selector("text=HOLD_CROSS_VENUE_DIVERGENCE", timeout=10000)
+
+            # Trigger Strike-in-Confidence-Band Guard -> must flip to HOLD_STRIKE_IN_CONF_BAND
+            page.get_by_role(
+                "button", name="5. Strike Inside Confidence Band"
+            ).click()
+            page.wait_for_selector("text=HOLD_STRIKE_IN_CONF_BAND", timeout=10000)
 
             # Switch back to Tab 1 and capture mobile responsive check (390x844)
             page.get_by_role("button", name="01 Perp Liquidation Armor").click()

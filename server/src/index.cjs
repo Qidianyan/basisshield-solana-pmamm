@@ -25,7 +25,7 @@ const {
   PROGRAM_ID,
   DEVNET_USDC_MINT,
 } = require("./pmAmmBridge.cjs");
-const { runRustCli } = require("./rustEngine.cjs");
+const { runRustCli, RUST_BIN } = require("./rustEngine.cjs");
 
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || "127.0.0.1";
@@ -84,7 +84,7 @@ function serveStatic(req, res, pathname) {
   }
   const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
   let fullPath = path.join(FRONTEND_DIST, rel);
-  if (!fullPath.startsWith(FRONTEND_DIST)) {
+  if (fullPath !== FRONTEND_DIST && !fullPath.startsWith(FRONTEND_DIST + path.sep)) {
     return sendJson(res, 403, { error: "Forbidden" });
   }
   if (!fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
@@ -118,7 +118,7 @@ async function handleRequest(req, res) {
         cluster: "devnet",
         pmAmmProgramId: PROGRAM_ID.toBase58(),
         collateralMint: DEVNET_USDC_MINT.toBase58(),
-        rustEngineReady: true,
+        rustEngineReady: fs.existsSync(RUST_BIN),
         timestamp: Math.floor(Date.now() / 1000),
       });
     }
@@ -159,19 +159,19 @@ async function handleRequest(req, res) {
       const nowTs = Math.floor(Date.now() / 1000);
       const plan = runRustCli("shield", {
         side: b.side === "short" ? "short" : "long",
-        size: Number(b.sizeBase || 20),
-        entry: Number(b.entryPrice || 62.26),
-        mark: Number(b.markPrice || b.entryPrice || 62.26),
-        collateral: Number(b.collateralUsd || 250),
-        maint: Number(b.maintMarginRatio || 0.05),
-        funding_hr: Number(b.fundingPerHour || 0.0000125),
-        horizon_hrs: Number(b.horizonHours || 24),
-        strike: Number(b.shieldStrike || 56.0),
-        pool_usdc: Number(b.poolUsdc || 500),
-        pool_prob: Math.min(0.98, Math.max(0.02, Number(b.poolProbYes || 0.72))),
-        vol: Number(b.annualVol || 0.85),
-        max_dd_pct: Math.min(90, Math.max(10, Number(b.maxDrawdownPct || 50))),
-        duration_secs: Math.max(300, Math.floor(Number(b.durationSecs || 86400))),
+        size: Number(b.sizeBase ?? 20),
+        entry: Number(b.entryPrice ?? 62.26),
+        mark: Number(b.markPrice ?? b.entryPrice ?? 62.26),
+        collateral: Number(b.collateralUsd ?? 250),
+        maint: Number(b.maintMarginRatio ?? 0.05),
+        funding_hr: Number(b.fundingPerHour ?? 0.0000125),
+        horizon_hrs: Number(b.horizonHours ?? 24),
+        strike: Number(b.shieldStrike ?? 56.0),
+        pool_usdc: Number(b.poolUsdc ?? 500),
+        pool_prob: Math.min(0.98, Math.max(0.02, Number(b.poolProbYes ?? 0.72))),
+        vol: Number(b.annualVol ?? 0.85),
+        max_dd_pct: Math.min(90, Math.max(10, Number(b.maxDrawdownPct ?? 50))),
+        duration_secs: Math.max(300, Math.floor(Number(b.durationSecs ?? 86400))),
         now_ts: nowTs,
       });
       return sendJson(res, 200, plan);
@@ -181,15 +181,15 @@ async function handleRequest(req, res) {
       const b = await readJsonBody(req);
       const nowTs = Math.floor(Date.now() / 1000);
       const plan = runRustCli("lp-hedge", {
-        pool_usdc: Number(b.poolUsdc || 1000),
-        pool_prob: Math.min(0.98, Math.max(0.02, Number(b.poolProbYes || 0.65))),
-        lp_share: Math.min(1.0, Math.max(0.001, Number(b.lpShare || 0.25))),
-        spot: Number(b.spot || 62.26),
-        strike: Number(b.strike || 58.0),
-        vol: Number(b.annualVol || 0.85),
-        funding_hr: Number(b.fundingPerHour || 0.0000125),
-        duration_secs: Math.max(300, Math.floor(Number(b.durationSecs || 7 * 86400))),
-        elapsed_secs: Math.max(0, Math.floor(Number(b.elapsedSecs || 86400))),
+        pool_usdc: Number(b.poolUsdc ?? 1000),
+        pool_prob: Math.min(0.98, Math.max(0.02, Number(b.poolProbYes ?? 0.65))),
+        lp_share: Math.min(1.0, Math.max(0.001, Number(b.lpShare ?? 0.25))),
+        spot: Number(b.spot ?? 62.26),
+        strike: Number(b.strike ?? 58.0),
+        vol: Number(b.annualVol ?? 0.85),
+        funding_hr: Number(b.fundingPerHour ?? 0.0000125),
+        duration_secs: Math.max(300, Math.floor(Number(b.durationSecs ?? 7 * 86400))),
+        elapsed_secs: Math.max(0, Math.floor(Number(b.elapsedSecs ?? 86400))),
         now_ts: nowTs,
       });
       return sendJson(res, 200, plan);
@@ -204,7 +204,10 @@ async function handleRequest(req, res) {
         return sendJson(res, 503, { error: `No live on-chain Pyth account bytes for ${asset}` });
       }
       const nowSec = Math.floor(Date.now() / 1000);
-      const strike = Number(b.strikePriceUsd || (feed.pythPrice * 0.92));
+      const strike =
+        b.simulateConfStraddle === true
+          ? feed.pythPrice
+          : Number(b.strikePriceUsd || (feed.pythPrice * 0.92));
       const endTs =
         b.simulateExpired === true
           ? nowSec - 60

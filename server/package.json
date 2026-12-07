@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node src/index.cjs",
     "test": "node --test tests/engine.test.cjs",
-    "devnet-proof": "node scripts/devnet_live_proof.cjs"
+    "devnet-proof": "node scripts/devnet_live_proof.cjs",
+    "verify-receipts": "node scripts/verify_devnet_receipts.cjs"
   },
   "dependencies": {
     "@anchor-lang/core": "^1.0.0",

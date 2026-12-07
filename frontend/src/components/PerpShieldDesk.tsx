@@ -61,19 +61,52 @@ export function PerpShieldDesk({
   const fundingPerHour = feed?.fundingPerHour ?? 0.0000125;
   const annualVol = feed?.annualVol ?? 0.85;
 
-  // Pick matching live BasisShield Devnet market when asset or markets update
+  // Pick matching live Devnet pm-AMM market whenever asset, side, or markets change
   useEffect(() => {
     if (!markets.length) return;
+    const isShort = side === "short";
+    const parseStrike = (name: string) => {
+      const m = name.match(/\$([0-9,]+(?:\.[0-9]+)?)/);
+      return m ? Number(m[1].replace(/,/g, "")) : null;
+    };
+    const assetMarkets = markets.filter((m) =>
+      m.name.toUpperCase().includes(asset)
+    );
     const match =
-      markets.find(
-        (m) => m.isBasisShield && m.name.toUpperCase().includes(asset)
+      assetMarkets.find(
+        (m) =>
+          m.isBasisShield &&
+          (isShort
+            ? m.name.toUpperCase().includes("SHORT")
+            : !m.name.toUpperCase().includes("SHORT"))
       ) ||
+      (isShort
+        ? assetMarkets.find((m) => {
+            const s = parseStrike(m.name);
+            return s !== null && s > markPrice;
+          })
+        : assetMarkets.find((m) => {
+            const s = parseStrike(m.name);
+            return s !== null && s < markPrice;
+          })) ||
+      assetMarkets[0] ||
       markets.find((m) => m.isBasisShield) ||
       markets[0];
-    if (match && (!selectedMarketPda || !markets.some((m) => m.pda === selectedMarketPda))) {
-      setSelectedMarketPda(match.pda);
+    if (match) {
+      setSelectedMarketPda((prev) => {
+        const current = markets.find((m) => m.pda === prev);
+        if (current && current.name.toUpperCase().includes(asset)) {
+          const curStrike = parseStrike(current.name);
+          const curMatchesOrientation =
+            curStrike === null || (isShort ? curStrike > markPrice : curStrike < markPrice);
+          if (curMatchesOrientation) {
+            return prev;
+          }
+        }
+        return match.pda;
+      });
     }
-  }, [asset, markets, selectedMarketPda]);
+  }, [asset, side, markets, markPrice]);
 
   const activeMarket = markets.find((m) => m.pda === selectedMarketPda) || markets[0] || null;
 
@@ -204,12 +237,14 @@ export function PerpShieldDesk({
         </div>
         <div className="kpi-cell">
           <div className="kpi-label">BasisShield Bounded Floor</div>
-          <div className="kpi-value shield">
+          <div className={`kpi-value ${plan && !plan.triggersAtStress ? "risk" : "shield"}`}>
             {plan ? fmtUsd(plan.shieldedEquityAtLiq) : "—"}
           </div>
           <div className="kpi-sub">
             {plan
-              ? `Max drawdown capped at ${plan.boundedDrawdownPct.toFixed(1)}% (${(plan.coverageRatio * 100).toFixed(0)}% coverage)`
+              ? plan.triggersAtStress
+                ? `Max drawdown capped at ${plan.boundedDrawdownPct.toFixed(1)}% (${(plan.coverageRatio * 100).toFixed(0)}% coverage)`
+                : `Strike gap ${plan.strikeGapPct.toFixed(1)}%: past-strike tail floor ${fmtUsd(plan.shieldedEquityPastStrike)}`
               : "—"}
           </div>
         </div>
@@ -417,6 +452,13 @@ export function PerpShieldDesk({
             </span>
           </div>
           <div className="panel-body">
+            {plan && !plan.triggersAtStress && (
+              <div className="tx-banner error">
+                <strong>Strike-to-Liquidation Basis Gap ({plan.strikeGapPct.toFixed(1)}%):</strong>{" "}
+                Perp liquidation ({fmtUsd(plan.liquidationPrice)}) triggers before the {fmtUsd(plan.shieldStrike)}{" "}
+                pm-AMM strike pays out. Lower leverage or route to a closer strike pool for zero-gap cliff armor.
+              </div>
+            )}
             {plan && (
               <PayoffChart
                 curve={plan.payoffCurve}
@@ -451,11 +493,13 @@ export function PerpShieldDesk({
                     <tr>
                       <td>Equity at Liquidation Cliff ({fmtUsd(plan.liquidationPrice)})</td>
                       <td style={{ color: "var(--accent-risk)" }}>{fmtUsd(plan.unhedgedEquityAtLiq)}</td>
-                      <td style={{ color: "var(--accent-shield)", fontWeight: 600 }}>
+                      <td style={{ color: plan.triggersAtStress ? "var(--accent-shield)" : "var(--accent-risk)", fontWeight: 600 }}>
                         {fmtUsd(plan.shieldedEquityAtLiq)}
                       </td>
-                      <td style={{ color: "var(--accent-shield)" }}>
-                        +{fmtUsd(plan.shieldedEquityAtLiq - plan.unhedgedEquityAtLiq)} saved
+                      <td style={{ color: plan.triggersAtStress ? "var(--accent-shield)" : "var(--accent-risk)" }}>
+                        {plan.triggersAtStress
+                          ? `+${fmtUsd(plan.shieldedEquityAtLiq - plan.unhedgedEquityAtLiq)} saved`
+                          : `Gap (${fmtUsd(plan.shieldedEquityPastStrike)} past strike)`}
                       </td>
                     </tr>
                     <tr>

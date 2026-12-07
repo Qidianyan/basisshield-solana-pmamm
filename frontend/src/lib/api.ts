@@ -9,9 +9,18 @@ import type {
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
-  const data = await res.json();
+  const text = await res.text();
+  let data: Record<string, unknown> = {};
+  try {
+    data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} (upstream unavailable)`);
+    }
+    throw new Error("Invalid JSON response from server");
+  }
   if (!res.ok) {
-    throw new Error(data?.error || `HTTP ${res.status}`);
+    throw new Error(String(data?.error || `HTTP ${res.status}`));
   }
   return data as T;
 }

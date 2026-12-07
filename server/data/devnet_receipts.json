@@ -1,15 +1,70 @@
 {
-  "generatedAtUtc": "2026-12-04T19:13:40.135Z",
+  "generatedAtUtc": "2026-12-07T10:48:02.246Z",
   "cluster": "solana-devnet",
   "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
   "collateralMint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
   "builderPubkey": "4NgP4kCaChNX9p7HEapjQc8TqNcaeWouLjZeNK65TvBE",
   "faucetTxSignature": "3ned1LkCUVbGA9haykjyTPSvbQF4WDrUnoKVzBUPvwte6XfyEevJsCXK3AY82gEZSazaSzo5WAbKWvL7AYFau5FV",
   "faucetSolscanUrl": "https://solscan.io/tx/3ned1LkCUVbGA9haykjyTPSvbQF4WDrUnoKVzBUPvwte6XfyEevJsCXK3AY82gEZSazaSzo5WAbKWvL7AYFau5FV?cluster=devnet",
+  "faucetHistory": [
+    {
+      "wallet": "4NgP4kCaChNX9p7HEapjQc8TqNcaeWouLjZeNK65TvBE",
+      "signature": "3ned1LkCUVbGA9haykjyTPSvbQF4WDrUnoKVzBUPvwte6XfyEevJsCXK3AY82gEZSazaSzo5WAbKWvL7AYFau5FV",
+      "confirmedSlot": 529485078,
+      "blockTimeUtc": "2026-12-04T19:13:34.000Z",
+      "rpcVerified": true,
+      "solscanUrl": "https://solscan.io/tx/3ned1LkCUVbGA9haykjyTPSvbQF4WDrUnoKVzBUPvwte6XfyEevJsCXK3AY82gEZSazaSzo5WAbKWvL7AYFau5FV?cluster=devnet"
+    },
+    {
+      "wallet": "Ej2T3nDNb2p2Zr8KtJ4sq8AE1AwLQPWHRo4FHUfCcCUi",
+      "signature": "2cJ2gXy4bg2nv8LoumTYegLFLahfgRp7zTdA3792EWEHUYWng4wwH62jd2gjEafhCbcR6wYsiabp6bov2BVkG4ci",
+      "confirmedSlot": 529484587,
+      "blockTimeUtc": "2026-12-04T19:11:37.000Z",
+      "rpcVerified": true,
+      "solscanUrl": "https://solscan.io/tx/2cJ2gXy4bg2nv8LoumTYegLFLahfgRp7zTdA3792EWEHUYWng4wwH62jd2gjEafhCbcR6wYsiabp6bov2BVkG4ci?cluster=devnet"
+    },
+    {
+      "wallet": "HWdJUHk7bU5cjMvPdQ5D82RGjyLNFLiL6TXFFZHnQtpM",
+      "signature": "23Z6ZKVP55yvJbUcCqDTXbS7rXj6Pb4YRudNa9Bq58SM6XUw9YvMbV2p5MxbzWX2AGCXp5GXB4Wc8BQF7oa4Db19",
+      "confirmedSlot": 529484223,
+      "blockTimeUtc": "2026-12-04T19:10:09.000Z",
+      "rpcVerified": true,
+      "solscanUrl": "https://solscan.io/tx/23Z6ZKVP55yvJbUcCqDTXbS7rXj6Pb4YRudNa9Bq58SM6XUw9YvMbV2p5MxbzWX2AGCXp5GXB4Wc8BQF7oa4Db19?cluster=devnet"
+    }
+  ],
   "pythReferenceSnapshot": {
-    "rpcSlot": 529485069,
-    "solUsd": 62.8888,
-    "btcUsd": 49513.05
+    "rpcSlot": 530437157,
+    "solUsd": 62.1043,
+    "btcUsd": 47576.62,
+    "ethUsd": 1484.08
+  },
+  "tractionSummary": {
+    "totalMarkets": 4,
+    "assetsSeeded": [
+      "SOL",
+      "BTC"
+    ],
+    "assetsRoutedLive": [
+      "SOL",
+      "BTC",
+      "ETH"
+    ],
+    "totalSwaps": 2,
+    "directionsCovered": [
+      "usdcToNo"
+    ],
+    "distinctWallets": 3,
+    "walletPubkeys": [
+      "4NgP4kCaChNX9p7HEapjQc8TqNcaeWouLjZeNK65TvBE",
+      "Ej2T3nDNb2p2Zr8KtJ4sq8AE1AwLQPWHRo4FHUfCcCUi",
+      "HWdJUHk7bU5cjMvPdQ5D82RGjyLNFLiL6TXFFZHnQtpM"
+    ],
+    "totalSeedLiquidityUsdc": 800,
+    "totalSwapVolumeUsdc": 45,
+    "totalFeesUsdc": 0.9,
+    "totalOnChainFlowUsdc": 845,
+    "verifiedTransactionCount": 9,
+    "allTransactionsVerifiedOnRpc": true
   },
   "markets": [
     {
@@ -21,6 +76,10 @@
       "initialDepositUsdc": 200,
       "initialPriceBps": 7400,
       "endTs": 1797016420,
+      "builderPubkey": "4NgP4kCaChNX9p7HEapjQc8TqNcaeWouLjZeNK65TvBE",
+      "confirmedSlot": 529485105,
+      "blockTimeUtc": "2026-12-04T19:13:41.000Z",
+      "rpcVerified": true,
       "createSignature": "23drMXhW286XxcCsS6y9cZ6eu5MELCTu647fDSLH2dimNeyq1VTxsmnaug7AAqYWRevkcXdxzJJxaKQDJFTbriFG",
       "solscanAccountUrl": "https://solscan.io/account/EnBSrAe4Mf5Q7RxjREh7sgTGLtDNjoyJzLDNuEeh2pUd?cluster=devnet",
       "solscanCreateTxUrl": "https://solscan.io/tx/23drMXhW286XxcCsS6y9cZ6eu5MELCTu647fDSLH2dimNeyq1VTxsmnaug7AAqYWRevkcXdxzJJxaKQDJFTbriFG?cluster=devnet",
@@ -35,10 +94,50 @@
       "initialDepositUsdc": 200,
       "initialPriceBps": 7600,
       "endTs": 1797016432,
+      "builderPubkey": "4NgP4kCaChNX9p7HEapjQc8TqNcaeWouLjZeNK65TvBE",
+      "confirmedSlot": 529485156,
+      "blockTimeUtc": "2026-12-04T19:13:53.000Z",
+      "rpcVerified": true,
       "createSignature": "3zGipCi712KbPpW2TbRY9FWQC1gxAUyiNgxasztoUcdufVAyQL4t74TEmrqJDyDj9bHNURLSMm6C5h3hWxaMDDwP",
       "solscanAccountUrl": "https://solscan.io/account/BdYJVAu63R2qWLYAYNNdCP63RJpYNZNFFpYpvVwCQKp2?cluster=devnet",
       "solscanCreateTxUrl": "https://solscan.io/tx/3zGipCi712KbPpW2TbRY9FWQC1gxAUyiNgxasztoUcdufVAyQL4t74TEmrqJDyDj9bHNURLSMm6C5h3hWxaMDDwP?cluster=devnet",
       "predictAppUrl": "https://pm-amm-devnet.vercel.app/market/199430532211179"
+    },
+    {
+      "asset": "SOL",
+      "strikeUsd": 57,
+      "name": "BasisShield: SOL > $57 (7d Perp Shield)",
+      "marketPda": "J7heKWAJDpNz1nyD87KSdtzoB3ch7teuZzFLw9K3QCTt",
+      "marketId": 63592512173447,
+      "initialDepositUsdc": 200,
+      "initialPriceBps": 7400,
+      "endTs": 1797016302,
+      "builderPubkey": "Ej2T3nDNb2p2Zr8KtJ4sq8AE1AwLQPWHRo4FHUfCcCUi",
+      "confirmedSlot": 529484612,
+      "blockTimeUtc": "2026-12-04T19:11:43.000Z",
+      "rpcVerified": true,
+      "createSignature": "5DCJdEoCBUNCYAV2KnF1myFgWKLwwubd2jmGsDmuC8vJmfnfVZvrXVZBiiiMhfXDW8pRKWDj1iG8LjbbCx5zLYVL",
+      "solscanAccountUrl": "https://solscan.io/account/J7heKWAJDpNz1nyD87KSdtzoB3ch7teuZzFLw9K3QCTt?cluster=devnet",
+      "solscanCreateTxUrl": "https://solscan.io/tx/5DCJdEoCBUNCYAV2KnF1myFgWKLwwubd2jmGsDmuC8vJmfnfVZvrXVZBiiiMhfXDW8pRKWDj1iG8LjbbCx5zLYVL?cluster=devnet",
+      "predictAppUrl": "https://pm-amm-devnet.vercel.app/market/63592512173447"
+    },
+    {
+      "asset": "SOL",
+      "strikeUsd": 57,
+      "name": "BasisShield: SOL > $57 (7d Perp Shield)",
+      "marketPda": "EknxcCURZAAqjBQp1RA5rYjoRQvsKtU4k2d5MkmXKdHY",
+      "marketId": 251600167771546,
+      "initialDepositUsdc": 200,
+      "initialPriceBps": 7400,
+      "endTs": 1797016215,
+      "builderPubkey": "HWdJUHk7bU5cjMvPdQ5D82RGjyLNFLiL6TXFFZHnQtpM",
+      "confirmedSlot": 529484247,
+      "blockTimeUtc": "2026-12-04T19:10:15.000Z",
+      "rpcVerified": true,
+      "createSignature": "27tNLngyP532rH6npf6UttccxvyMc4him3DUCE4A9fUFkpbdG4BZKjrYkUwXbkJWiP3GRF5eSG9LJqVfsoD3HxfK",
+      "solscanAccountUrl": "https://solscan.io/account/EknxcCURZAAqjBQp1RA5rYjoRQvsKtU4k2d5MkmXKdHY?cluster=devnet",
+      "solscanCreateTxUrl": "https://solscan.io/tx/27tNLngyP532rH6npf6UttccxvyMc4him3DUCE4A9fUFkpbdG4BZKjrYkUwXbkJWiP3GRF5eSG9LJqVfsoD3HxfK?cluster=devnet",
+      "predictAppUrl": "https://pm-amm-devnet.vercel.app/market/251600167771546"
     }
   ],
   "swaps": [
@@ -52,7 +151,12 @@
       "yesPriceBefore": 0.74,
       "yesPriceAfter": 0.629626,
       "signature": "2CdUuhPDMG7QRjDumqebeuiuvzMQQXKyd5VHcVvzsKmfBuiEgtphPebythCSixVDyv1C3jXdMMNc9udUZKjisAMX",
-      "solscanTxUrl": "https://solscan.io/tx/2CdUuhPDMG7QRjDumqebeuiuvzMQQXKyd5VHcVvzsKmfBuiEgtphPebythCSixVDyv1C3jXdMMNc9udUZKjisAMX?cluster=devnet"
+      "solscanTxUrl": "https://solscan.io/tx/2CdUuhPDMG7QRjDumqebeuiuvzMQQXKyd5VHcVvzsKmfBuiEgtphPebythCSixVDyv1C3jXdMMNc9udUZKjisAMX?cluster=devnet",
+      "marketName": "BasisShield: SOL > $57 (7d Perp Shield)",
+      "traderPubkey": "4NgP4kCaChNX9p7HEapjQc8TqNcaeWouLjZeNK65TvBE",
+      "confirmedSlot": 529485134,
+      "blockTimeUtc": "2026-12-04T19:13:47.000Z",
+      "rpcVerified": true
     },
     {
       "asset": "BTC",
@@ -64,7 +168,12 @@
       "yesPriceBefore": 0.76,
       "yesPriceAfter": 0.661879,
       "signature": "2MxAg8PwmKbSPJWucv4UGfRWeXeVn36Ybpxyx74VbgwqY1tqopFB5d6AFMokNcD9eAVPY9vTp6KKUMPFqqBjVfwr",
-      "solscanTxUrl": "https://solscan.io/tx/2MxAg8PwmKbSPJWucv4UGfRWeXeVn36Ybpxyx74VbgwqY1tqopFB5d6AFMokNcD9eAVPY9vTp6KKUMPFqqBjVfwr?cluster=devnet"
+      "solscanTxUrl": "https://solscan.io/tx/2MxAg8PwmKbSPJWucv4UGfRWeXeVn36Ybpxyx74VbgwqY1tqopFB5d6AFMokNcD9eAVPY9vTp6KKUMPFqqBjVfwr?cluster=devnet",
+      "marketName": "BasisShield: BTC > $45500 (7d Perp Shield)",
+      "traderPubkey": "4NgP4kCaChNX9p7HEapjQc8TqNcaeWouLjZeNK65TvBE",
+      "confirmedSlot": 529485183,
+      "blockTimeUtc": "2026-12-04T19:13:59.000Z",
+      "rpcVerified": true
     }
   ]
 }

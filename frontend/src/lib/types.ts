@@ -83,6 +83,10 @@ export interface ShieldPlanResponse {
   priceImpactBps: number;
   unhedgedEquityAtLiq: number;
   shieldedEquityAtLiq: number;
+  shieldedEquityPastStrike: number;
+  strikeCoversLiq: boolean;
+  triggersAtStress: boolean;
+  strikeGapPct: number;
   boundedDrawdownPct: number;
   coverageRatio: number;
   fairBreachProb: number;
@@ -153,6 +157,7 @@ export interface DevnetReceiptMarket {
 
 export interface DevnetReceiptSwap {
   asset: string;
+  marketName?: string;
   marketPda: string;
   direction: string;
   amountInUsdc: number;
@@ -160,8 +165,28 @@ export interface DevnetReceiptSwap {
   feeUsdc: number;
   yesPriceBefore: number;
   yesPriceAfter: number;
+  traderPubkey?: string;
+  confirmedSlot?: number;
+  blockTimeUtc?: string | null;
+  rpcVerified?: boolean;
   signature: string;
   solscanTxUrl: string;
+}
+
+export interface DevnetTractionSummary {
+  totalMarkets: number;
+  assetsCovered?: string[];
+  assetsSeeded?: string[];
+  assetsRoutedLive?: string[];
+  totalSwaps: number;
+  directionsCovered: string[];
+  distinctWallets: number;
+  totalSeedLiquidityUsdc: number;
+  totalSwapVolumeUsdc: number;
+  totalFeesUsdc: number;
+  totalOnChainFlowUsdc: number;
+  verifiedTransactionCount: number;
+  allTransactionsVerifiedOnRpc: boolean;
 }
 
 export interface DevnetReceipts {
@@ -172,6 +197,7 @@ export interface DevnetReceipts {
   builderPubkey?: string;
   faucetTxSignature?: string | null;
   faucetSolscanUrl?: string | null;
+  tractionSummary?: DevnetTractionSummary;
   markets: DevnetReceiptMarket[];
   swaps: DevnetReceiptSwap[];
 }

@@ -385,3 +385,53 @@ fn attack_07_pm_amm_invariant_l_eff_decay_no_free_lunch_and_solvency_300_cases()
         assert!(norm_cdf(norm_inv_cdf(st.price_yes.clamp(1e-6, 1.0 - 1e-6))).is_finite());
     }
 }
+
+#[test]
+fn attack_08_liquidation_strike_basis_gap_honesty_100_cases() {
+    let mut rng = XorShift64(0xB451_56A9_0100);
+    let now_ts = 1_796_400_000i64;
+
+    for i in 0..100 {
+        let is_long = i % 2 == 0;
+        let spot = rng.range(40.0, 60_000.0);
+        let lev = rng.range(10.0, 15.0);
+        let collateral = rng.range(200.0, 5_000.0);
+        let pos = PerpPosition {
+            side: if is_long { PerpSide::Long } else { PerpSide::Short },
+            size_base: (collateral * lev) / spot,
+            entry_price: spot,
+            mark_price: spot,
+            collateral_usd: collateral,
+            maint_margin_ratio: 0.05,
+            funding_rate_per_hour: 0.00002,
+            horizon_hours: 24.0,
+            partial_liq_fraction: 0.25,
+            liq_penalty_ratio: 0.015,
+        };
+        let risk = compute_perp_risk(&pos).unwrap();
+        // Deliberately pick a strike FURTHER away than 2% past liquidation (basis gap!)
+        let gapped_strike = if is_long {
+            risk.liquidation_price * 0.94
+        } else {
+            risk.liquidation_price * 1.06
+        };
+        let market = seed_market(collateral * 4.0, if is_long { 0.75 } else { 0.25 }, now_ts, 86_400).unwrap();
+        let plan = solve_event_convexity_shield(&pos, &market, gapped_strike, 0.85, 50.0, now_ts)
+            .expect("valid shield plan");
+
+        assert!(!plan.strike_covers_liq, "case {i}: strike must NOT claim to cover liq");
+        assert!(!plan.triggers_at_stress, "case {i}: strike must NOT claim trigger at stress_spot");
+        assert!(plan.strike_gap_pct > 0.0, "case {i}: strike_gap_pct must be positive");
+        assert_eq!(plan.coverage_ratio, 0.0, "case {i}: un-triggered strike must report 0 coverage at cliff");
+        assert!(
+            plan.shielded_equity_at_liq <= plan.unhedged_equity_at_liq + 1e-9,
+            "case {i}: un-triggered shield MUST NOT fabricate unearned payout (shielded={} > unhedged={})",
+            plan.shielded_equity_at_liq,
+            plan.unhedged_equity_at_liq
+        );
+        assert!(
+            plan.shielded_equity_past_strike >= plan.unhedged_equity_at_liq,
+            "case {i}: past-strike tail rescue floor must still reflect payout beyond strike"
+        );
+    }
+}
