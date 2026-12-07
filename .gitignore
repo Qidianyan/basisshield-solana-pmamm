@@ -1,0 +1,7 @@
+node_modules/
+core-rs/target/
+frontend/dist/
+.env
+.env.*
+.DS_Store
+*.log

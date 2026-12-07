@@ -1,0 +1,70 @@
+{
+  "generatedAtUtc": "2026-12-04T19:13:40.135Z",
+  "cluster": "solana-devnet",
+  "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "collateralMint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+  "builderPubkey": "4NgP4kCaChNX9p7HEapjQc8TqNcaeWouLjZeNK65TvBE",
+  "faucetTxSignature": "3ned1LkCUVbGA9haykjyTPSvbQF4WDrUnoKVzBUPvwte6XfyEevJsCXK3AY82gEZSazaSzo5WAbKWvL7AYFau5FV",
+  "faucetSolscanUrl": "https://solscan.io/tx/3ned1LkCUVbGA9haykjyTPSvbQF4WDrUnoKVzBUPvwte6XfyEevJsCXK3AY82gEZSazaSzo5WAbKWvL7AYFau5FV?cluster=devnet",
+  "pythReferenceSnapshot": {
+    "rpcSlot": 529485069,
+    "solUsd": 62.8888,
+    "btcUsd": 49513.05
+  },
+  "markets": [
+    {
+      "asset": "SOL",
+      "strikeUsd": 57,
+      "name": "BasisShield: SOL > $57 (7d Perp Shield)",
+      "marketPda": "EnBSrAe4Mf5Q7RxjREh7sgTGLtDNjoyJzLDNuEeh2pUd",
+      "marketId": 36119912016670,
+      "initialDepositUsdc": 200,
+      "initialPriceBps": 7400,
+      "endTs": 1797016420,
+      "createSignature": "23drMXhW286XxcCsS6y9cZ6eu5MELCTu647fDSLH2dimNeyq1VTxsmnaug7AAqYWRevkcXdxzJJxaKQDJFTbriFG",
+      "solscanAccountUrl": "https://solscan.io/account/EnBSrAe4Mf5Q7RxjREh7sgTGLtDNjoyJzLDNuEeh2pUd?cluster=devnet",
+      "solscanCreateTxUrl": "https://solscan.io/tx/23drMXhW286XxcCsS6y9cZ6eu5MELCTu647fDSLH2dimNeyq1VTxsmnaug7AAqYWRevkcXdxzJJxaKQDJFTbriFG?cluster=devnet",
+      "predictAppUrl": "https://pm-amm-devnet.vercel.app/market/36119912016670"
+    },
+    {
+      "asset": "BTC",
+      "strikeUsd": 45500,
+      "name": "BasisShield: BTC > $45500 (7d Perp Shield)",
+      "marketPda": "BdYJVAu63R2qWLYAYNNdCP63RJpYNZNFFpYpvVwCQKp2",
+      "marketId": 199430532211179,
+      "initialDepositUsdc": 200,
+      "initialPriceBps": 7600,
+      "endTs": 1797016432,
+      "createSignature": "3zGipCi712KbPpW2TbRY9FWQC1gxAUyiNgxasztoUcdufVAyQL4t74TEmrqJDyDj9bHNURLSMm6C5h3hWxaMDDwP",
+      "solscanAccountUrl": "https://solscan.io/account/BdYJVAu63R2qWLYAYNNdCP63RJpYNZNFFpYpvVwCQKp2?cluster=devnet",
+      "solscanCreateTxUrl": "https://solscan.io/tx/3zGipCi712KbPpW2TbRY9FWQC1gxAUyiNgxasztoUcdufVAyQL4t74TEmrqJDyDj9bHNURLSMm6C5h3hWxaMDDwP?cluster=devnet",
+      "predictAppUrl": "https://pm-amm-devnet.vercel.app/market/199430532211179"
+    }
+  ],
+  "swaps": [
+    {
+      "asset": "SOL",
+      "marketPda": "EnBSrAe4Mf5Q7RxjREh7sgTGLtDNjoyJzLDNuEeh2pUd",
+      "direction": "usdcToNo",
+      "amountInUsdc": 25,
+      "quotedSharesOut": 78.0772,
+      "feeUsdc": 0.5,
+      "yesPriceBefore": 0.74,
+      "yesPriceAfter": 0.629626,
+      "signature": "2CdUuhPDMG7QRjDumqebeuiuvzMQQXKyd5VHcVvzsKmfBuiEgtphPebythCSixVDyv1C3jXdMMNc9udUZKjisAMX",
+      "solscanTxUrl": "https://solscan.io/tx/2CdUuhPDMG7QRjDumqebeuiuvzMQQXKyd5VHcVvzsKmfBuiEgtphPebythCSixVDyv1C3jXdMMNc9udUZKjisAMX?cluster=devnet"
+    },
+    {
+      "asset": "BTC",
+      "marketPda": "BdYJVAu63R2qWLYAYNNdCP63RJpYNZNFFpYpvVwCQKp2",
+      "direction": "usdcToNo",
+      "amountInUsdc": 20,
+      "quotedSharesOut": 68.1176,
+      "feeUsdc": 0.4,
+      "yesPriceBefore": 0.76,
+      "yesPriceAfter": 0.661879,
+      "signature": "2MxAg8PwmKbSPJWucv4UGfRWeXeVn36Ybpxyx74VbgwqY1tqopFB5d6AFMokNcD9eAVPY9vTp6KKUMPFqqBjVfwr",
+      "solscanTxUrl": "https://solscan.io/tx/2MxAg8PwmKbSPJWucv4UGfRWeXeVn36Ybpxyx74VbgwqY1tqopFB5d6AFMokNcD9eAVPY9vTp6KKUMPFqqBjVfwr?cluster=devnet"
+    }
+  ]
+}
